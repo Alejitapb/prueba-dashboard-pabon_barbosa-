@@ -4,7 +4,7 @@ Dashboard web interactivo para la gestión y visualización de citas médicas de
 
 ## 🌐 Demo en línea
 
-Puedes visualizar el proyecto aquí: [VitaSalud IPS — Dashboard](https://aquamarine-palmier-ba190f.netlify.app/))
+Puedes visualizar el proyecto aquí: [VitaSalud IPS — Dashboard](https://aquamarine-palmier-ba190f.netlify.app/)
 
 ## ✨ Funcionalidades
 
