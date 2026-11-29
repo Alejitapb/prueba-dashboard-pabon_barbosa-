@@ -4,7 +4,8 @@
  */
 import { cargarCitas } from './data.js';
 import { ordenarCitas, buscarCita, puedeAtenderse, marcarComoAtendida } from './appointments.js';
-import { calcularIndicadores } from './statistics.js';
+import { calcularIndicadores, contarPorEspecialidad } from './statistics.js';
+import { dibujarGraficoEspecialidades } from './charts.js';
 import { FILTROS_INICIALES, filtrarCitas, obtenerEspecialidades } from './filters.js';
 import {
   mostrarFecha, mostrarIndicadores, mostrarEspecialidades, mostrarCitas, marcarEstadoActivo,
@@ -34,7 +35,10 @@ function seleccionarCita(origen) {
   abrirPanel();
 }
 
-/** Marca la cita y refresca indicadores, listado, panel y aviso. */
+/**
+ * Marca la cita y refresca indicadores, listado, panel y aviso.
+ * El gráfico no cambia: una cita atendida sigue siendo una cita no cancelada.
+ */
 function atenderCita() {
   if (!marcarComoAtendida(citaSeleccionada)) return;
 
@@ -138,6 +142,7 @@ async function iniciar() {
   try {
     citas = await cargarCitas();
     mostrarIndicadores(calcularIndicadores(citas));
+    dibujarGraficoEspecialidades(contarPorEspecialidad(citas));
     mostrarEspecialidades(obtenerEspecialidades(citas));
     registrarEventosFiltros();
     registrarEventosDetalle();
