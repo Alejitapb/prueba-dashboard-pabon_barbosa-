@@ -1,7 +1,5 @@
 // Configuración de Tailwind para VitaSalud
-window.tailwind = window.tailwind || {};
-
-window.tailwind.config = {
+tailwind.config = {
     theme: {
         extend: {
             colors: {
@@ -10,7 +8,6 @@ window.tailwind.config = {
                 fondo: "#F6F8FB",
                 tinta: "#0F172A",
                 secundario: "#64748B",
-
                 programada: "#2563EB",
                 atencion: "#F59E0B",
                 atendida: "#16A34A",
