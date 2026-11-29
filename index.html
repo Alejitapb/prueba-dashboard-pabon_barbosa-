@@ -1,165 +1,115 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitaSalud IPS | Citas de hoy</title>
 
-    <!-- Fuente Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./src/src/js/tailwind.config.js"></script>
 
-    <!-- Estilos adicionales -->
-    <link rel="stylesheet" href="./src/src/css/styles.css">
-
-    <title>VitaSalud IPS | Dashboard</title>
-
-    <!-- Tailwind CSS mediante CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Configuración personalizada -->
-    <script src="./src/src/js/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/src/css/styles.css">
 </head>
 
 <body class="bg-fondo text-tinta">
+  <main class="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
+    <p id="mensaje-error" role="alert" class="font-medium" hidden></p>
 
-    <!-- Contenedor principal del contenido del dashboard -->
-    <main class="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
+    <!-- Indicadores -->
+    <section aria-label="Indicadores del día">
+      <dl class="grid grid-cols-2 gap-4 tabular-nums lg:grid-cols-4">
+        <div class="rounded-xl border border-gray-200 border-t-4 border-t-primario bg-white p-4">
+          <dt class="text-sm text-secundario">Citas de hoy</dt>
+          <dd id="kpi-total" class="text-3xl font-bold">0</dd>
+        </div>
+        <div class="rounded-xl border border-gray-200 border-t-4 border-t-atendida bg-white p-4">
+          <dt class="text-sm text-secundario">Atendidas</dt>
+          <dd id="kpi-atendidas" class="text-3xl font-bold">0</dd>
+        </div>
+        <div class="rounded-xl border border-gray-200 border-t-4 border-t-atencion bg-white p-4">
+          <dt class="text-sm text-secundario">Pendientes</dt>
+          <dd id="kpi-pendientes" class="text-3xl font-bold">0</dd>
+        </div>
+        <div class="rounded-xl border border-gray-200 border-t-4 border-t-cancelada bg-white p-4">
+          <dt class="text-sm text-secundario">Canceladas</dt>
+          <dd id="kpi-canceladas" class="text-3xl font-bold">0</dd>
+        </div>
+      </dl>
+    </section>
 
-        <!-- Mensaje de error que JavaScript muestra si ocurre un problema
-             durante la carga de los datos de las citas -->
-        <p id="mensaje-error" role="alert" class="font-medium" hidden></p>
+    <!-- Citas -->
+    <section aria-labelledby="titulo-citas" class="rounded-xl border border-gray-200 bg-white p-4">
+      <h2 id="titulo-citas" class="mb-4 text-lg font-semibold text-primario">Listado de citas</h2>
 
-        <!-- INDICADORES: resumen de las citas del día -->
-        <section aria-label="Indicadores del día">
+      <div id="filtros-estado" role="group" aria-label="Filtrar por estado" class="mb-4 flex flex-wrap gap-2">
+        <button type="button" data-estado="Todas" aria-pressed="true" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Todas</button>
+        <button type="button" data-estado="Programada" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Programada</button>
+        <button type="button" data-estado="En atención" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">En atención</button>
+        <button type="button" data-estado="Atendida" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Atendida</button>
+        <button type="button" data-estado="Cancelada" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Cancelada</button>
+      </div>
 
-            <!-- Cada tarjeta contiene una descripción (dt) y un valor (dd).
-                 JavaScript actualiza los valores utilizando los datos del JSON. -->
-            <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4 tabular-nums">
+      <div class="mb-4 grid gap-3 md:grid-cols-2">
+        <label class="text-sm font-medium">Buscar paciente o médico
+          <input id="busqueda" type="search" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2">
+        </label>
+        <label class="text-sm font-medium">Especialidad
+          <select id="filtro-especialidad" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
+            <option value="Todas">Todas las especialidades</option>
+          </select>
+        </label>
+      </div>
 
-                <!-- Total de citas registradas -->
-                <div class="rounded-xl border border-gray-200 border-t-4 border-t-primario bg-white p-4">
-                    <dt class="text-sm text-secundario">Citas de hoy</dt>
-                    <dd id="kpi-total" class="text-3xl font-bold">0</dd>
-                </div>
+      <p id="conteo" aria-live="polite" class="mb-2 text-sm text-secundario"></p>
 
-                <!-- Cantidad de citas que ya fueron atendidas -->
-                <div class="rounded-xl border border-gray-200 border-t-4 border-t-atendida bg-white p-4">
-                    <dt class="text-sm text-secundario">Atendidas</dt>
-                    <dd id="kpi-atendidas" class="text-3xl font-bold">0</dd>
-                </div>
+      <div id="contenedor-tabla" class="overflow-x-auto">
+        <table class="w-full text-left text-sm tabular-nums">
+          <thead class="border-b border-gray-200 text-secundario">
+            <tr>
+              <th scope="col" class="p-3">Hora</th>
+              <th scope="col" class="p-3">Paciente</th>
+              <th scope="col" class="p-3">Médico</th>
+              <th scope="col" class="p-3">Especialidad</th>
+              <th scope="col" class="p-3">Consultorio</th>
+              <th scope="col" class="p-3">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
 
-                <!-- Citas programadas o que se encuentran en atención -->
-                <div class="rounded-xl border border-gray-200 border-t-4 border-t-atencion bg-white p-4">
-                    <dt class="text-sm text-secundario">Pendientes</dt>
-                    <dd id="kpi-pendientes" class="text-3xl font-bold">0</dd>
-                </div>
+      <div id="sin-resultados" class="py-8 text-center" hidden>
+        <p class="mb-3">No hay citas que coincidan con la búsqueda.</p>
+        <button id="limpiar-filtros" type="button" class="rounded-lg bg-acento px-4 py-2 font-medium text-tinta">Limpiar filtros</button>
+      </div>
+    </section>
+  </main>
 
-                <!-- Cantidad de citas que fueron canceladas -->
-                <div class="rounded-xl border border-gray-200 border-t-4 border-t-cancelada bg-white p-4">
-                    <dt class="text-sm text-secundario">Canceladas</dt>
-                    <dd id="kpi-canceladas" class="text-3xl font-bold">0</dd>
-                </div>
+  <!-- Panel de detalle -->
+  <dialog id="panel-detalle" aria-labelledby="titulo-detalle"
+    class="fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-[calc(100%-2.5rem)] max-w-md bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/50">
+    <div class="flex h-full flex-col">
+      <header class="flex items-center justify-between gap-3 bg-primario px-5 py-4 text-white">
+        <h2 id="titulo-detalle" class="text-lg font-semibold">Detalle de la cita</h2>
+        <button id="cerrar-detalle" type="button" class="rounded-lg border border-white/40 px-3 py-1.5 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Cerrar</button>
+      </header>
 
-            </dl>
-        </section>
+      <div id="detalle-contenido" class="flex-1 overflow-y-auto"></div>
 
-        <!-- LISTADO Y FILTROS DE CITAS -->
-        <section aria-labelledby="titulo-citas" class="rounded-xl border border-gray-200 bg-white p-4">
+      <footer id="detalle-acciones" class="border-t border-gray-200 p-5">
+        <button id="boton-atender" type="button" class="w-full rounded-xl bg-acento px-4 py-3 font-semibold text-tinta shadow-sm hover:bg-acento/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">✓ Marcar como atendida</button>
+      </footer>
+    </div>
+    <p id="aviso-lector" role="status" class="sr-only"></p>
+  </dialog>
 
-            <h2 id="titulo-citas" class="mb-4 text-lg font-semibold text-primario">
-                Listado de citas
-            </h2>
+  <!-- Aviso temporal -->
+  <div id="aviso" popover="manual" aria-hidden="true"
+    class="inset-auto left-1/2 top-4 m-0 w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-gray-200 border-l-4 border-l-atendida bg-white px-4 py-3 text-sm font-medium text-tinta shadow-xl">
+    <span class="mr-2 text-atendida">✓</span>Cita marcada como atendida.
+  </div>
 
-            <!-- Filtros por estado de las citas.
-                 data-estado identifica el filtro y aria-pressed indica
-                 si el botón está seleccionado o no. -->
-            <div id="filtros-estado" role="group" aria-label="Filtrar por estado" class="mb-4 flex flex-wrap gap-2">
-
-                <!-- Muestra todas las citas. Está seleccionado inicialmente. -->
-                <button type="button" data-estado="Todas" aria-pressed="true" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Todas</button>
-
-                <!-- Muestra únicamente las citas programadas. -->
-                <button type="button" data-estado="Programada" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Programada</button>
-
-                <!-- Muestra las citas que están siendo atendidas. -->
-                <button type="button" data-estado="En atención" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">En atención</button>
-
-                <!-- Muestra las citas que ya fueron atendidas. -->
-                <button type="button" data-estado="Atendida" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Atendida</button>
-
-                <!-- Muestra las citas que fueron canceladas. -->
-                <button type="button" data-estado="Cancelada" aria-pressed="false" class="rounded-full border border-gray-300 px-3.5 py-1.5 text-sm aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario">Cancelada</button>
-
-            </div>
-
-            <!-- CONTROLES DE BÚSQUEDA Y ESPECIALIDAD -->
-            <div class="mb-4 grid gap-3 md:grid-cols-2">
-
-                <!-- Campo de búsqueda de pacientes o médicos.
-                     JavaScript escucha los cambios mientras el usuario escribe. -->
-                <label class="text-sm font-medium">
-                    Buscar paciente o médico
-                    <input id="busqueda" type="search" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2">
-                </label>
-
-                <!-- Selector de especialidades.
-                     Las opciones adicionales se generan dinámicamente desde el JSON. -->
-                <label class="text-sm font-medium">
-                    Especialidad
-                    <select id="filtro-especialidad" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
-                        <option value="Todas">Todas las especialidades</option>
-                    </select>
-                </label>
-
-            </div>
-
-            <!-- Muestra la cantidad de citas que coinciden con los filtros.
-                 aria-live anuncia los cambios a tecnologías de asistencia. -->
-            <p id="conteo" aria-live="polite" class="mb-2 text-sm text-secundario"></p>
-
-            <!-- TABLA DE CITAS -->
-            <div id="contenedor-tabla" class="overflow-x-auto">
-
-                <table class="w-full text-left text-sm tabular-nums">
-
-                    <!-- Encabezados de las columnas -->
-                    <thead class="border-b border-gray-200 text-secundario">
-                        <tr>
-                            <th scope="col" class="p-3">Hora</th>
-                            <th scope="col" class="p-3">Paciente</th>
-                            <th scope="col" class="p-3">Médico</th>
-                            <th scope="col" class="p-3">Especialidad</th>
-                            <th scope="col" class="p-3">Consultorio</th>
-                            <th scope="col" class="p-3">Estado</th>
-                        </tr>
-                    </thead>
-
-                    <!-- Cuerpo de la tabla.
-                         JavaScript inserta aquí las citas según los filtros aplicados. -->
-                    <tbody id="cuerpo-tabla" class="divide-y divide-gray-100"></tbody>
-
-                </table>
-            </div>
-
-            <!-- ESTADO VACÍO:
-                 aparece cuando ningún registro coincide con la búsqueda. -->
-            <div id="sin-resultados" class="py-8 text-center" hidden>
-
-                <p class="mb-3">No hay citas que coincidan con la búsqueda.</p>
-
-                <!-- Botón para restablecer los filtros y mostrar todas las citas -->
-                <button id="limpiar-filtros" type="button" class="rounded-lg bg-acento px-4 py-2 font-medium text-tinta">
-                    Limpiar filtros
-                </button>
-
-            </div>
-
-        </section>
-    </main>
-
-    <!-- Carga el archivo principal de JavaScript como módulo.
-         Desde main.js se importan los demás módulos del proyecto. -->
-    <script type="module" src="./src/src/js/main.js"></script>
-
+  <script type="module" src="./src/src/js/main.js"></script>
 </body>
 </html>

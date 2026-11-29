@@ -1,8 +1,15 @@
 body {
-    font-family: 'Inter', sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
-:focus-visible {
-    outline: 2px solid #0F4C81;
-    outline-offset: 2px;
+/* Entrada del panel desde la derecha */
+@media (prefers-reduced-motion: no-preference) {
+  #panel-detalle[open] {
+    animation: entrar-panel 0.25s ease-out;
+  }
+}
+
+@keyframes entrar-panel {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
