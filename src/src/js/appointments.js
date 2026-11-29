@@ -19,9 +19,21 @@ export function puedeAtenderse(cita) {
   return ESTADOS_PENDIENTES.includes(cita.estado);
 }
 
+/** Solo se cancela lo que aún no ha empezado. */
+export function puedeCancelarse(cita) {
+  return cita.estado === 'Programada';
+}
+
 /** Cambia el estado solo en memoria. Devuelve false si no es válido. */
 export function marcarComoAtendida(cita) {
   if (!puedeAtenderse(cita)) return false;
   cita.estado = 'Atendida';
+  return true;
+}
+
+/** Cambia el estado solo en memoria. Devuelve false si no es válido. */
+export function cancelarCita(cita) {
+  if (!puedeCancelarse(cita)) return false;
+  cita.estado = 'Cancelada';
   return true;
 }

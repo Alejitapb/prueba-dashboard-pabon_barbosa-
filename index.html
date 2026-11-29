@@ -21,14 +21,15 @@
         @apply rounded-full border border-gray-300 bg-white px-3.5 py-2 text-sm hover:border-primario
                aria-pressed:border-acento aria-pressed:bg-acento aria-pressed:font-semibold;
       }
-      /* Menú lateral: base común, estado inactivo, activo e icono */
+      /* Menú lateral: base común, estado inactivo, activo, icono y etiqueta */
       .enlace-menu {
-        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200
+        @apply flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-200
                motion-reduce:transition-none focus-visible:outline-white;
       }
       .enlace-inactivo { @apply text-white/80 hover:translate-x-1 hover:bg-white/10 hover:text-white; }
-      .enlace-activo { @apply bg-acento font-semibold text-tinta shadow-lg shadow-tinta/30; }
-      .icono-menu { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10; }
+      .enlace-activo { @apply bg-gradient-to-r from-acento to-acento/80 font-semibold text-tinta shadow-lg shadow-tinta/40; }
+      .icono-menu { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10; }
+      .etiqueta-pronto { @apply ml-auto rounded-full border border-white/20 px-2 py-0.5 text-xs font-normal text-white/70; }
       /* Flechas del carrusel de médicos */
       .flecha-carrusel {
         @apply flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl text-primario
@@ -47,10 +48,14 @@
 
   <!-- BARRA LATERAL: fija desde 768 px; en móvil se abre con el botón de menú -->
   <aside id="barra-lateral" aria-label="Barra lateral"
-    class="invisible fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto bg-gradient-to-b from-primario via-primario to-tinta p-4 text-white transition-transform duration-200 motion-reduce:transition-none md:visible md:w-60 md:translate-x-0">
+    class="invisible fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto overflow-x-hidden bg-gradient-to-b from-primario via-primario to-tinta p-4 text-white transition-transform duration-200 motion-reduce:transition-none md:visible md:w-60 md:translate-x-0">
 
-    <!-- Marca: el icono es una imagen externa de Lucide (lucide-static) -->
-    <div class="mb-6 flex items-center justify-between border-b border-white/15 pb-5">
+    <!-- Adornos corporativos, sin función -->
+    <span class="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-acento/20" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -left-20 bottom-24 h-44 w-44 rounded-full bg-white/5" aria-hidden="true"></span>
+
+    <!-- Marca: el icono es una imagen externa de Lucide -->
+    <div class="relative mb-6 flex items-center justify-between border-b border-white/15 pb-5">
       <p class="flex items-center gap-3">
         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-acento shadow-lg shadow-tinta/30">
           <img src="https://unpkg.com/lucide-static@0.460.0/icons/heart-pulse.svg" alt="" width="28" height="28">
@@ -65,7 +70,7 @@
     </div>
 
     <!-- Solo "Inicio" funciona; los enlaces con data-sin-destino se anulan en main.js -->
-    <nav aria-label="Principal">
+    <nav aria-label="Principal" class="relative">
       <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-widest text-white/60">Menú</p>
       <ul class="space-y-1.5 text-sm font-medium">
         <li>
@@ -77,33 +82,34 @@
         <li>
           <a href="#" data-sin-destino class="enlace-menu enlace-inactivo">
             <span class="icono-menu" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg></span>
-            Citas
+            Citas <span class="etiqueta-pronto">Pronto</span>
           </a>
         </li>
         <li>
           <a href="#" data-sin-destino class="enlace-menu enlace-inactivo">
             <span class="icono-menu" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M21 20v-1a4 4 0 00-3-3.9M16 4.1a3.5 3.5 0 010 6.8"/></svg></span>
-            Pacientes
+            Pacientes <span class="etiqueta-pronto">Pronto</span>
           </a>
         </li>
         <li>
           <a href="#" data-sin-destino class="enlace-menu enlace-inactivo">
             <span class="icono-menu" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
-            Médicos
+            Médicos <span class="etiqueta-pronto">Pronto</span>
           </a>
         </li>
         <li>
           <a href="#" data-sin-destino class="enlace-menu enlace-inactivo">
             <span class="icono-menu" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span>
-            Reportes
+            Reportes <span class="etiqueta-pronto">Pronto</span>
           </a>
         </li>
       </ul>
     </nav>
 
-    <div class="mt-auto rounded-2xl border border-white/15 bg-white/5 p-4">
-      <p class="text-sm font-semibold">Panel administrativo</p>
-      <p class="mt-1 text-xs text-white/70">Seguimiento de la jornada</p>
+    <div class="relative mt-auto rounded-2xl border border-white/15 bg-white/10 p-4">
+      <p class="text-2xl text-acento" aria-hidden="true">♥</p>
+      <p class="mt-1 text-sm font-semibold">Cuidamos personas</p>
+      <p class="mt-1 text-xs text-white/70">Una jornada organizada también es buena atención.</p>
     </div>
   </aside>
 
@@ -111,24 +117,30 @@
   <div id="contenido" class="md:pl-60">
     <a href="#contenido-principal" class="sr-only focus:not-sr-only focus:block focus:bg-white focus:p-3">Saltar al contenido</a>
 
-    <!-- BARRA SUPERIOR -->
-    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-gray-200 bg-white px-4 py-3 md:px-6">
-      <button id="boton-menu" type="button" aria-label="Abrir menú" aria-controls="barra-lateral" aria-expanded="false"
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-primario md:hidden">
-        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
+    <!-- BARRA SUPERIOR con degradado institucional -->
+    <header class="sticky top-0 z-20 overflow-hidden bg-gradient-to-r from-tinta via-primario to-primario text-white shadow-md">
+      <span class="pointer-events-none absolute -top-20 right-24 h-40 w-40 rounded-full bg-acento/25" aria-hidden="true"></span>
+      <span class="pointer-events-none absolute -bottom-24 right-0 h-40 w-40 rounded-full bg-white/10" aria-hidden="true"></span>
 
-      <div class="min-w-0 flex-1">
-        <h1 class="text-xl font-bold text-primario md:text-2xl">Citas de hoy</h1>
-        <!-- La fecha la calcula ui.js -->
-        <time id="fecha-actual" class="block text-xs text-secundario md:text-sm"></time>
-      </div>
+      <div class="relative flex items-center gap-3 px-4 py-3 md:px-6 md:py-4">
+        <button id="boton-menu" type="button" aria-label="Abrir menú" aria-controls="barra-lateral" aria-expanded="false"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 focus-visible:outline-white md:hidden">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
 
-      <div class="flex flex-col items-center gap-1 sm:flex-row sm:gap-3">
-        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primario text-sm font-semibold text-white" aria-hidden="true">CO</span>
-        <span class="text-xs font-medium sm:text-sm">Coordinación</span>
+        <div class="min-w-0 flex-1">
+          <!-- El saludo y la fecha los calcula ui.js -->
+          <p id="saludo" class="text-xs font-medium text-white/80"></p>
+          <h1 class="text-xl font-bold md:text-2xl">Citas de hoy</h1>
+          <time id="fecha-actual" class="block text-xs text-white/80 md:text-sm"></time>
+        </div>
+
+        <div class="flex flex-col items-center gap-1 sm:flex-row sm:gap-3 sm:rounded-full sm:bg-white/10 sm:py-1.5 sm:pl-1.5 sm:pr-4">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-acento text-sm font-bold text-tinta" aria-hidden="true">CO</span>
+          <span class="text-xs font-medium sm:text-sm">Coordinación</span>
+        </div>
       </div>
     </header>
 
@@ -193,62 +205,72 @@
       </div>
 
       <!-- LISTADO Y FILTROS -->
-      <section aria-labelledby="titulo-citas" class="rounded-xl border border-gray-200 bg-white p-4">
-        <h2 id="titulo-citas" class="mb-4 text-lg font-semibold text-primario">Listado de citas</h2>
+      <section aria-labelledby="titulo-citas" class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <header class="flex items-center justify-between gap-3 bg-gradient-to-r from-primario to-tinta px-4 py-4 text-white md:px-5">
+          <div>
+            <h2 id="titulo-citas" class="text-lg font-semibold">Agenda de pacientes</h2>
+            <p class="text-sm text-white/80">Seleccione una cita para ver el detalle</p>
+          </div>
+          <p id="conteo" aria-live="polite" class="shrink-0 rounded-full bg-acento px-3 py-1 text-sm font-semibold tabular-nums text-tinta"></p>
+        </header>
 
-        <!-- data-estado debe coincidir exactamente con los estados de citas.json -->
-        <div id="filtros-estado" role="group" aria-label="Filtrar por estado" class="mb-4 flex flex-wrap gap-2">
-          <button type="button" data-estado="Todas" aria-pressed="true" class="boton-estado">Todas</button>
-          <button type="button" data-estado="Programada" aria-pressed="false" class="boton-estado">Programada</button>
-          <button type="button" data-estado="En atención" aria-pressed="false" class="boton-estado">En atención</button>
-          <button type="button" data-estado="Atendida" aria-pressed="false" class="boton-estado">Atendida</button>
-          <button type="button" data-estado="Cancelada" aria-pressed="false" class="boton-estado">Cancelada</button>
-        </div>
-
-        <div class="mb-4 grid gap-3 md:grid-cols-2">
-          <label class="text-sm font-medium">Buscar paciente o médico
-            <input id="busqueda" type="search" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-base md:text-sm">
-          </label>
-          <label class="text-sm font-medium">Especialidad
-            <!-- Las demás opciones se generan desde el JSON -->
-            <select id="filtro-especialidad" class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base md:text-sm">
-              <option value="Todas">Todas las especialidades</option>
-            </select>
-          </label>
-        </div>
-
-        <p id="conteo" aria-live="polite" class="mb-2 text-sm text-secundario"></p>
-
-        <!-- Dos vistas de los mismos datos; CSS muestra solo una según el ancho -->
-        <div id="contenedor-resultados">
-          <!-- Escritorio y tableta: tabla -->
-          <div class="hidden overflow-x-auto md:block">
-            <table class="w-full text-left text-sm tabular-nums">
-              <caption class="sr-only">Citas del día. Presione Enter sobre una fila para ver el detalle.</caption>
-              <thead class="border-b border-gray-200 text-secundario">
-                <tr>
-                  <th scope="col" class="p-3">Hora</th>
-                  <th scope="col" class="p-3">Paciente</th>
-                  <th scope="col" class="p-3">Médico</th>
-                  <th scope="col" class="p-3">Especialidad</th>
-                  <th scope="col" class="p-3">Consultorio</th>
-                  <th scope="col" class="p-3">Estado</th>
-                </tr>
-              </thead>
-              <tbody id="cuerpo-tabla" class="divide-y divide-gray-100"></tbody>
-            </table>
+        <div class="p-4 md:p-5">
+          <!-- data-estado debe coincidir exactamente con los estados de citas.json -->
+          <div id="filtros-estado" role="group" aria-label="Filtrar por estado" class="mb-4 flex flex-wrap gap-2">
+            <button type="button" data-estado="Todas" aria-pressed="true" class="boton-estado">Todas</button>
+            <button type="button" data-estado="Programada" aria-pressed="false" class="boton-estado">Programada</button>
+            <button type="button" data-estado="En atención" aria-pressed="false" class="boton-estado">En atención</button>
+            <button type="button" data-estado="Atendida" aria-pressed="false" class="boton-estado">Atendida</button>
+            <button type="button" data-estado="Cancelada" aria-pressed="false" class="boton-estado">Cancelada</button>
           </div>
 
-          <!-- Móvil: tarjetas -->
-          <ul id="lista-tarjetas" aria-label="Citas del día" class="space-y-3 md:hidden"></ul>
-        </div>
+          <div class="mb-4 grid gap-3 rounded-2xl bg-fondo p-3 md:grid-cols-2">
+            <label class="text-sm font-medium">Buscar paciente o médico
+              <input id="busqueda" type="search" class="mt-1 block w-full rounded-xl border border-gray-300 px-3 py-2 text-base md:text-sm">
+            </label>
+            <label class="text-sm font-medium">Especialidad
+              <!-- Las demás opciones se generan desde el JSON -->
+              <select id="filtro-especialidad" class="mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base md:text-sm">
+                <option value="Todas">Todas las especialidades</option>
+              </select>
+            </label>
+          </div>
 
-        <div id="sin-resultados" class="py-8 text-center" hidden>
-          <p class="mb-3">No hay citas que coincidan con la búsqueda.</p>
-          <button id="limpiar-filtros" type="button" class="rounded-lg bg-acento px-4 py-2 font-medium text-tinta">Limpiar filtros</button>
+          <!-- Dos vistas de los mismos datos; CSS muestra solo una según el ancho -->
+          <div id="contenedor-resultados">
+            <!-- Escritorio y tableta: tabla -->
+            <div class="hidden overflow-x-auto rounded-2xl border border-gray-200 md:block">
+              <table class="w-full text-left text-sm tabular-nums">
+                <caption class="sr-only">Citas del día. Presione Enter sobre una fila para ver el detalle.</caption>
+                <thead class="bg-primario text-xs uppercase tracking-wide text-white">
+                  <tr>
+                    <th scope="col" class="px-4 py-3">Hora</th>
+                    <th scope="col" class="px-4 py-3">Paciente</th>
+                    <th scope="col" class="px-4 py-3">Médico</th>
+                    <th scope="col" class="px-4 py-3">Especialidad</th>
+                    <th scope="col" class="px-4 py-3">Consultorio</th>
+                    <th scope="col" class="px-4 py-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpo-tabla" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+
+            <!-- Móvil: tarjetas -->
+            <ul id="lista-tarjetas" aria-label="Citas del día" class="space-y-3 md:hidden"></ul>
+          </div>
+
+          <div id="sin-resultados" class="py-8 text-center" hidden>
+            <p class="mb-3">No hay citas que coincidan con la búsqueda.</p>
+            <button id="limpiar-filtros" type="button" class="rounded-lg bg-acento px-4 py-2 font-medium text-tinta">Limpiar filtros</button>
+          </div>
         </div>
       </section>
     </main>
+
+    <footer class="px-4 pb-6 text-center text-xs text-gray-600">
+      <p><strong class="text-primario">VitaSalud IPS</strong> · Panel interno de coordinación · Datos ficticios</p>
+    </footer>
   </div>
 
   <!-- PERFIL DEL MÉDICO: ventana centrada -->
@@ -272,18 +294,33 @@
       <!-- ui.js genera este contenido -->
       <div id="detalle-contenido" class="min-h-0 flex-1 overflow-y-auto"></div>
 
-      <footer id="detalle-acciones" class="border-t border-gray-200 p-5">
+      <!-- ui.js muestra u oculta cada botón según el estado -->
+      <footer id="detalle-acciones" class="space-y-2 border-t border-gray-200 p-5">
         <button id="boton-atender" type="button" class="w-full rounded-xl bg-acento px-4 py-3 font-semibold text-tinta shadow-sm hover:bg-acento/80">✓ Marcar como atendida</button>
+        <button id="boton-cancelar" type="button" class="w-full rounded-xl border-2 border-cancelada px-4 py-2.5 font-semibold text-cancelada hover:bg-cancelada/10">Cancelar cita</button>
       </footer>
     </div>
     <!-- Anuncia el cambio a lectores de pantalla -->
     <p id="aviso-lector" role="status" class="sr-only"></p>
   </dialog>
 
+  <!-- CONFIRMACIÓN: evita cancelar por error -->
+  <dialog id="confirmar-cancelacion" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/60">
+    <div class="p-6 text-center">
+      <h2 id="titulo-confirmar" class="text-lg font-bold text-primario">¿Cancelar esta cita?</h2>
+      <p id="texto-confirmar" class="mt-2 text-sm"></p>
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <button id="volver-cancelacion" type="button" class="rounded-xl border border-gray-300 py-2.5 font-medium hover:bg-fondo">Volver</button>
+        <button id="confirmar-si" type="button" class="rounded-xl bg-cancelada py-2.5 font-semibold text-white">Sí, cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- AVISO TEMPORAL: popover para quedar por encima del panel -->
   <div id="aviso" popover="manual" aria-hidden="true"
-    class="inset-auto left-1/2 top-4 m-0 w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-gray-200 border-l-4 border-l-atendida bg-white px-4 py-3 text-sm font-medium text-tinta shadow-xl">
-    <span class="mr-2 text-atendida">✓</span>Cita marcada como atendida.
+    class="inset-auto left-1/2 top-4 m-0 w-max max-w-[90vw] -translate-x-1/2 rounded-xl border border-gray-200 border-l-4 bg-white px-4 py-3 text-sm font-medium text-tinta shadow-xl">
+    <span id="aviso-texto"></span>
   </div>
 
   <script type="module" src="./src/src/js/main.js"></script>

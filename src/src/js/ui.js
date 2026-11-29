@@ -9,18 +9,22 @@ const $ = (id) => document.getElementById(id);
 
 // Para agregar un estado nuevo, defina aquí sus colores
 const ESTILOS_ESTADO = {
-  'Programada': { fondo: 'bg-programada/10', punto: 'bg-programada' },
-  'En atención': { fondo: 'bg-atencion/10', punto: 'bg-atencion' },
-  'Atendida': { fondo: 'bg-atendida/10', punto: 'bg-atendida' },
-  'Cancelada': { fondo: 'bg-cancelada/10', punto: 'bg-cancelada' },
+  'Programada': { fondo: 'bg-programada/10', punto: 'bg-programada', borde: 'border-l-programada' },
+  'En atención': { fondo: 'bg-atencion/10', punto: 'bg-atencion', borde: 'border-l-atencion' },
+  'Atendida': { fondo: 'bg-atendida/10', punto: 'bg-atendida', borde: 'border-l-atendida' },
+  'Cancelada': { fondo: 'bg-cancelada/10', punto: 'bg-cancelada', borde: 'border-l-cancelada' },
 };
 
 const PASOS = ['Programada', 'En atención', 'Atendida'];
 let temporizadorAviso;
 
-/** Fecha actual en español, p. ej. "domingo, 29 de noviembre de 2026". */
+/** Saludo según la hora y fecha en español. */
 export function mostrarFecha() {
   const hoy = new Date();
+  const hora = hoy.getHours();
+  const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+
+  $('saludo').textContent = `${saludo} 👋`;
   $('fecha-actual').textContent = hoy.toLocaleDateString('es-CO', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
@@ -62,34 +66,47 @@ const estiloCita = (cita) => cita.estado === 'Cancelada'
   ? { opacidad: 'opacity-70', detalle: 'text-tinta' }
   : { opacidad: '', detalle: 'text-gray-600' };
 
-/** Fila de la tabla (768 px o más). */
+/** Fila de la tabla. La franja izquierda repite el color del estado. */
 function filaCita(c) {
   const { opacidad, detalle } = estiloCita(c);
+  const { borde } = ESTILOS_ESTADO[c.estado];
+
   return `
     <tr data-id="${c.id}" tabindex="0" aria-haspopup="dialog"
-      class="cursor-pointer hover:bg-fondo focus-visible:-outline-offset-2 ${opacidad}">
-      <td class="p-3 font-medium">${c.hora}</td>
-      <td class="p-3">${c.paciente}<span class="block ${detalle}">${c.edad} años</span></td>
-      <td class="p-3">${c.medico}</td>
-      <td class="p-3">${c.especialidad}</td>
-      <td class="p-3">${c.consultorio}</td>
-      <td class="p-3">${etiquetaEstado(c.estado)}</td>
+      class="cursor-pointer transition-colors even:bg-fondo/60 hover:bg-acento/10 focus-visible:-outline-offset-2 ${opacidad}">
+      <td class="border-l-4 px-4 py-3 ${borde}">
+        <span class="rounded-lg bg-primario/10 px-2.5 py-1 font-bold text-primario">${c.hora}</span>
+      </td>
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-3">
+          ${crearAvatar(c, 'pequeno')}
+          <div><span class="block font-semibold">${c.paciente}</span><span class="block text-xs ${detalle}">${c.edad} años</span></div>
+        </div>
+      </td>
+      <td class="px-4 py-3">${c.medico}</td>
+      <td class="px-4 py-3">${c.especialidad}</td>
+      <td class="px-4 py-3"><span class="whitespace-nowrap rounded-lg border border-gray-200 bg-white px-2 py-1 font-medium">${c.consultorio}</span></td>
+      <td class="px-4 py-3">${etiquetaEstado(c.estado)}</td>
     </tr>`;
 }
 
 /** Tarjeta para móvil, con la misma información que la fila. */
 function tarjetaCita(c) {
   const { opacidad, detalle } = estiloCita(c);
+  const { borde } = ESTILOS_ESTADO[c.estado];
+
   return `
     <li>
       <button type="button" data-id="${c.id}" aria-haspopup="dialog"
-        class="block w-full rounded-xl border border-gray-200 bg-white p-4 text-left text-sm shadow-sm ${opacidad}">
+        class="block w-full rounded-2xl border border-l-4 border-gray-200 bg-white p-4 text-left text-sm shadow-sm ${borde} ${opacidad}">
         <span class="mb-3 flex items-center justify-between gap-2">
           <span class="text-xl font-bold tabular-nums text-primario">${c.hora}</span>
           ${etiquetaEstado(c.estado)}
         </span>
-        <span class="block text-base font-semibold">${c.paciente}</span>
-        <span class="block ${detalle}">${c.edad} años</span>
+        <span class="flex items-center gap-3">
+          ${crearAvatar(c, 'pequeno')}
+          <span><span class="block text-base font-semibold">${c.paciente}</span><span class="block ${detalle}">${c.edad} años</span></span>
+        </span>
         <span class="mt-3 block border-t border-gray-100 pt-3 font-medium">${c.medico}</span>
         <span class="block ${detalle}">${c.especialidad} · Consultorio ${c.consultorio}</span>
       </button>
@@ -135,8 +152,8 @@ function dato(titulo, valor) {
   </div>`;
 }
 
-/** Llena el panel. puedeAtender controla el botón de acción. */
-export function mostrarDetalle(cita, puedeAtender) {
+/** Llena el panel. "acciones" indica qué botones se muestran. */
+export function mostrarDetalle(cita, { atender, cancelar }) {
   $('detalle-contenido').innerHTML = `
     <div class="flex items-center gap-4 bg-primario px-5 pb-12 pt-2 text-white">
       ${crearAvatar(cita)}
@@ -174,7 +191,9 @@ export function mostrarDetalle(cita, puedeAtender) {
       </section>
     </div>`;
 
-  $('detalle-acciones').hidden = !puedeAtender;
+  $('boton-atender').hidden = !atender;
+  $('boton-cancelar').hidden = !cancelar;
+  $('detalle-acciones').hidden = !atender && !cancelar;
   $('aviso-lector').textContent = '';
 }
 
@@ -186,15 +205,27 @@ export function cerrarPanel() {
   $('panel-detalle').close();
 }
 
-/** Muestra el aviso durante 3 segundos. */
-export function mostrarAviso() {
+export function abrirConfirmacion(cita) {
+  $('texto-confirmar').textContent = `${cita.paciente}, ${cita.hora} con ${cita.medico}.`;
+  $('confirmar-cancelacion').showModal();
+}
+
+export function cerrarConfirmacion() {
+  $('confirmar-cancelacion').close();
+}
+
+/** Muestra un aviso durante 3 segundos. tipo: "atendida" o "cancelada". */
+export function mostrarAviso(mensaje, tipo) {
   const aviso = $('aviso');
   clearTimeout(temporizadorAviso);
 
   // Se reabre para quedar por encima del panel
   if (aviso.matches(':popover-open')) aviso.hidePopover();
+  aviso.classList.toggle('border-l-atendida', tipo === 'atendida');
+  aviso.classList.toggle('border-l-cancelada', tipo === 'cancelada');
+  $('aviso-texto').textContent = mensaje;
   aviso.showPopover();
-  $('aviso-lector').textContent = 'Cita marcada como atendida.';
+  $('aviso-lector').textContent = mensaje;
 
   temporizadorAviso = setTimeout(() => aviso.hidePopover(), 3000);
 }

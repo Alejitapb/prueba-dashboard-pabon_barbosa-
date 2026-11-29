@@ -3,14 +3,17 @@
  * y registra los eventos. No calcula ni dibuja directamente.
  */
 import { cargarCitas } from './data.js';
-import { ordenarCitas, buscarCita, puedeAtenderse, marcarComoAtendida } from './appointments.js';
+import {
+  ordenarCitas, buscarCita, puedeAtenderse, puedeCancelarse, marcarComoAtendida, cancelarCita,
+} from './appointments.js';
 import { calcularIndicadores, contarPendientesPorEspecialidad } from './statistics.js';
 import { dibujarGraficoEspecialidades } from './charts.js';
 import { dibujarMedicos, iniciarMedicos } from './doctors.js';
 import { FILTROS_INICIALES, filtrarCitas, obtenerEspecialidades } from './filters.js';
 import {
   mostrarFecha, mostrarIndicadores, mostrarEspecialidades, mostrarCitas, marcarEstadoActivo,
-  mostrarDetalle, abrirPanel, cerrarPanel, mostrarAviso, alternarMenu,
+  mostrarDetalle, abrirPanel, cerrarPanel, abrirConfirmacion, cerrarConfirmacion,
+  mostrarAviso, alternarMenu,
 } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,25 +36,44 @@ function actualizarListado() {
   marcarEstadoActivo(filtros.estado);
 }
 
+/** Dibuja el panel con los botones que permite el estado de la cita. */
+function actualizarDetalle() {
+  mostrarDetalle(citaSeleccionada, {
+    atender: puedeAtenderse(citaSeleccionada),
+    cancelar: puedeCancelarse(citaSeleccionada),
+  });
+}
+
 /** Abre el detalle a partir de una fila o tarjeta (ambas usan data-id). */
 function seleccionarCita(origen) {
   const elemento = origen.closest('[data-id]');
   if (!elemento) return;
 
   citaSeleccionada = buscarCita(citas, Number(elemento.dataset.id));
-  mostrarDetalle(citaSeleccionada, puedeAtenderse(citaSeleccionada));
+  actualizarDetalle();
   abrirPanel();
 }
 
-/** Marca la cita y refresca resumen, listado, panel y aviso. */
-function atenderCita() {
-  if (!marcarComoAtendida(citaSeleccionada)) return;
-
+/** Refresca toda la interfaz después de cambiar un estado. */
+function reflejarCambio(mensaje, tipo) {
   actualizarResumen();
   actualizarListado();
-  mostrarDetalle(citaSeleccionada, false);
+  actualizarDetalle();
   $('cerrar-detalle').focus(); // el botón usado ya no es visible
-  mostrarAviso();
+  mostrarAviso(mensaje, tipo);
+}
+
+function atenderCita() {
+  if (marcarComoAtendida(citaSeleccionada)) {
+    reflejarCambio('Cita marcada como atendida.', 'atendida');
+  }
+}
+
+function confirmarCancelacion() {
+  cerrarConfirmacion();
+  if (cancelarCita(citaSeleccionada)) {
+    reflejarCambio('Cita cancelada.', 'cancelada');
+  }
 }
 
 function cerrarMenu() {
@@ -101,6 +123,14 @@ function registrarEventosDetalle() {
 
   $('cerrar-detalle').addEventListener('click', cerrarPanel);
   $('boton-atender').addEventListener('click', atenderCita);
+
+  // Cancelación en dos pasos
+  $('boton-cancelar').addEventListener('click', () => abrirConfirmacion(citaSeleccionada));
+  $('volver-cancelacion').addEventListener('click', cerrarConfirmacion);
+  $('confirmar-si').addEventListener('click', confirmarCancelacion);
+  $('confirmar-cancelacion').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) cerrarConfirmacion();
+  });
 
   // Un clic en el fondo oscuro tiene como destino el propio <dialog>
   $('panel-detalle').addEventListener('click', (e) => {
