@@ -1,3 +1,4 @@
+/** Cálculo de indicadores a partir de todas las citas (sin filtros). */
 export function calcularIndicadores(citas) {
   const contar = (estado) => citas.filter((c) => c.estado === estado).length;
 

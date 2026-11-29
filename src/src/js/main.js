@@ -1,71 +1,89 @@
+/**
+ * Punto de entrada: guarda el estado de la sesión, conecta los módulos
+ * y registra los eventos. No calcula ni dibuja directamente.
+ */
 import { cargarCitas } from './data.js';
 import { ordenarCitas, buscarCita, puedeAtenderse, marcarComoAtendida } from './appointments.js';
 import { calcularIndicadores } from './statistics.js';
 import { FILTROS_INICIALES, filtrarCitas, obtenerEspecialidades } from './filters.js';
 import {
-  mostrarIndicadores, mostrarEspecialidades, mostrarCitas, marcarEstadoActivo,
-  mostrarDetalle, abrirPanel, cerrarPanel, mostrarAviso,
+  mostrarFecha, mostrarIndicadores, mostrarEspecialidades, mostrarCitas, marcarEstadoActivo,
+  mostrarDetalle, abrirPanel, cerrarPanel, mostrarAviso, alternarMenu,
 } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
+
+// Estado en memoria: se pierde al recargar la página
 let citas = [];
 let filtros = { ...FILTROS_INICIALES };
 let citaSeleccionada = null;
 
-function actualizarTabla() {
+/** Vuelve a pintar el listado según los filtros actuales. */
+function actualizarListado() {
   mostrarCitas(ordenarCitas(filtrarCitas(citas, filtros)));
   marcarEstadoActivo(filtros.estado);
 }
 
-function seleccionarCita(elemento) {
-  const fila = elemento.closest('tr[data-id]');
-  if (!fila) return;
+/** Abre el detalle a partir de una fila o tarjeta (ambas usan data-id). */
+function seleccionarCita(origen) {
+  const elemento = origen.closest('[data-id]');
+  if (!elemento) return;
 
-  citaSeleccionada = buscarCita(citas, Number(fila.dataset.id));
+  citaSeleccionada = buscarCita(citas, Number(elemento.dataset.id));
   mostrarDetalle(citaSeleccionada, puedeAtenderse(citaSeleccionada));
   abrirPanel();
 }
 
+/** Marca la cita y refresca indicadores, listado, panel y aviso. */
 function atenderCita() {
   if (!marcarComoAtendida(citaSeleccionada)) return;
 
   mostrarIndicadores(calcularIndicadores(citas));
-  actualizarTabla();
+  actualizarListado();
   mostrarDetalle(citaSeleccionada, false);
-  $('cerrar-detalle').focus();
+  $('cerrar-detalle').focus(); // el botón usado ya no es visible
   mostrarAviso();
 }
 
+function cerrarMenu() {
+  alternarMenu(false);
+  $('boton-menu').focus();
+}
+
 function registrarEventosFiltros() {
+  // Delegación: un solo evento para todos los botones de estado
   $('filtros-estado').addEventListener('click', (e) => {
     const boton = e.target.closest('[data-estado]');
     if (!boton) return;
     filtros.estado = boton.dataset.estado;
-    actualizarTabla();
+    actualizarListado();
   });
 
   $('filtro-especialidad').addEventListener('change', (e) => {
     filtros.especialidad = e.target.value;
-    actualizarTabla();
+    actualizarListado();
   });
 
   $('busqueda').addEventListener('input', (e) => {
     filtros.texto = e.target.value;
-    actualizarTabla();
+    actualizarListado();
   });
 
   $('limpiar-filtros').addEventListener('click', () => {
     filtros = { ...FILTROS_INICIALES };
     $('busqueda').value = filtros.texto;
     $('filtro-especialidad').value = filtros.especialidad;
-    actualizarTabla();
+    actualizarListado();
     $('busqueda').focus();
   });
 }
 
 function registrarEventosDetalle() {
   $('cuerpo-tabla').addEventListener('click', (e) => seleccionarCita(e.target));
+  // Las tarjetas son <button>: Enter ya genera un clic
+  $('lista-tarjetas').addEventListener('click', (e) => seleccionarCita(e.target));
 
+  // Las filas no son botones, por eso Enter se maneja aparte
   $('cuerpo-tabla').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -75,26 +93,55 @@ function registrarEventosDetalle() {
   $('cerrar-detalle').addEventListener('click', cerrarPanel);
   $('boton-atender').addEventListener('click', atenderCita);
 
-  // Un clic sobre el fondo oscuro tiene como destino el propio <dialog>
+  // Un clic en el fondo oscuro tiene como destino el propio <dialog>
   $('panel-detalle').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) cerrarPanel();
   });
 
-  // Devuelve el foco a la fila, o al buscador si el filtro ya la oculta
+  // Devuelve el foco a la fila o tarjeta visible; si ya no está, al buscador
   $('panel-detalle').addEventListener('close', () => {
-    const fila = document.querySelector(`tr[data-id="${citaSeleccionada.id}"]`);
-    (fila ?? $('busqueda')).focus();
+    const coincidencias = [...document.querySelectorAll(`[data-id="${citaSeleccionada.id}"]`)];
+    const visible = coincidencias.find((el) => el.offsetParent !== null);
+    (visible ?? $('busqueda')).focus();
   });
 }
 
+function registrarEventosMenu() {
+  $('boton-menu').addEventListener('click', () => alternarMenu(true));
+  $('cerrar-menu').addEventListener('click', cerrarMenu);
+  $('fondo-menu').addEventListener('click', cerrarMenu);
+
+  const menuAbierto = () => $('boton-menu').getAttribute('aria-expanded') === 'true';
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuAbierto()) cerrarMenu();
+  });
+
+  $('barra-lateral').addEventListener('click', (e) => {
+    const enlace = e.target.closest('a');
+    if (!enlace) return;
+    if (enlace.hasAttribute('data-sin-destino')) e.preventDefault();
+    else if (menuAbierto()) cerrarMenu();
+  });
+
+  // Si la pantalla crece con el menú abierto, se restablece la página
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches) alternarMenu(false);
+  });
+}
+
+/** Arranque de la aplicación. */
 async function iniciar() {
+  mostrarFecha();
+  registrarEventosMenu();
+
   try {
     citas = await cargarCitas();
     mostrarIndicadores(calcularIndicadores(citas));
     mostrarEspecialidades(obtenerEspecialidades(citas));
     registrarEventosFiltros();
     registrarEventosDetalle();
-    actualizarTabla();
+    actualizarListado();
   } catch (error) {
     console.error(error);
     $('mensaje-error').textContent = 'No fue posible cargar las citas.';

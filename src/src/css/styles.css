@@ -1,8 +1,9 @@
+/* Tipografía institucional */
 body {
   font-family: 'Inter', sans-serif;
 }
 
-/* Entrada del panel desde la derecha */
+/* Entrada del panel de detalle; se omite si el usuario pide menos movimiento */
 @media (prefers-reduced-motion: no-preference) {
   #panel-detalle[open] {
     animation: entrar-panel 0.25s ease-out;

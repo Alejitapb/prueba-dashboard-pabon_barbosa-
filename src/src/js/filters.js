@@ -1,9 +1,13 @@
+/** Filtros combinables y búsqueda. */
+
+// Valores a los que regresa "Limpiar filtros"
 export const FILTROS_INICIALES = { estado: 'Todas', especialidad: 'Todas', texto: '' };
 
-// Quita tildes y mayúsculas: "José" -> "jose"
+// NFD separa letra y tilde para poder eliminarla: "José" -> "jose"
 const normalizar = (texto) =>
   texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+/** Una cita debe cumplir a la vez estado, especialidad y texto. */
 export function filtrarCitas(citas, { estado, especialidad, texto }) {
   const buscado = normalizar(texto);
 
@@ -14,6 +18,7 @@ export function filtrarCitas(citas, { estado, especialidad, texto }) {
   );
 }
 
+/** Especialidades sin repetir y en orden alfabético. */
 export function obtenerEspecialidades(citas) {
   return [...new Set(citas.map((c) => c.especialidad))].sort((a, b) => a.localeCompare(b, 'es'));
 }

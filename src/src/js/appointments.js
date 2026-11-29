@@ -1,10 +1,13 @@
+/** Reglas de negocio de las citas. */
+
+// Estados desde los que una cita puede marcarse como atendida
 const ESTADOS_PENDIENTES = ['Programada', 'En atención'];
 
-// Orden por hora, con las canceladas siempre al final
+/** Devuelve una copia ordenada por hora, con las canceladas al final. */
 export function ordenarCitas(citas) {
   return [...citas].sort((a, b) => {
     const diferencia = (a.estado === 'Cancelada') - (b.estado === 'Cancelada');
-    return diferencia || a.hora.localeCompare(b.hora);
+    return diferencia || a.hora.localeCompare(b.hora); // formato HH:mm
   });
 }
 
@@ -16,7 +19,7 @@ export function puedeAtenderse(cita) {
   return ESTADOS_PENDIENTES.includes(cita.estado);
 }
 
-// Actualiza la cita solo en memoria
+/** Cambia el estado solo en memoria. Devuelve false si no es válido. */
 export function marcarComoAtendida(cita) {
   if (!puedeAtenderse(cita)) return false;
   cita.estado = 'Atendida';
