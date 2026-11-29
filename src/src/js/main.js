@@ -4,7 +4,7 @@
  */
 import { cargarCitas } from './data.js';
 import { ordenarCitas, buscarCita, puedeAtenderse, marcarComoAtendida } from './appointments.js';
-import { calcularIndicadores, contarPorEspecialidad } from './statistics.js';
+import { calcularIndicadores, contarPendientesPorEspecialidad } from './statistics.js';
 import { dibujarGraficoEspecialidades } from './charts.js';
 import { FILTROS_INICIALES, filtrarCitas, obtenerEspecialidades } from './filters.js';
 import {
@@ -18,6 +18,12 @@ const $ = (id) => document.getElementById(id);
 let citas = [];
 let filtros = { ...FILTROS_INICIALES };
 let citaSeleccionada = null;
+
+/** Indicadores y gráfico: todo lo que depende de los estados de las citas. */
+function actualizarResumen() {
+  mostrarIndicadores(calcularIndicadores(citas));
+  dibujarGraficoEspecialidades(contarPendientesPorEspecialidad(citas));
+}
 
 /** Vuelve a pintar el listado según los filtros actuales. */
 function actualizarListado() {
@@ -35,14 +41,11 @@ function seleccionarCita(origen) {
   abrirPanel();
 }
 
-/**
- * Marca la cita y refresca indicadores, listado, panel y aviso.
- * El gráfico no cambia: una cita atendida sigue siendo una cita no cancelada.
- */
+/** Marca la cita y refresca resumen, listado, panel y aviso. */
 function atenderCita() {
   if (!marcarComoAtendida(citaSeleccionada)) return;
 
-  mostrarIndicadores(calcularIndicadores(citas));
+  actualizarResumen();
   actualizarListado();
   mostrarDetalle(citaSeleccionada, false);
   $('cerrar-detalle').focus(); // el botón usado ya no es visible
@@ -141,8 +144,7 @@ async function iniciar() {
 
   try {
     citas = await cargarCitas();
-    mostrarIndicadores(calcularIndicadores(citas));
-    dibujarGraficoEspecialidades(contarPorEspecialidad(citas));
+    actualizarResumen();
     mostrarEspecialidades(obtenerEspecialidades(citas));
     registrarEventosFiltros();
     registrarEventosDetalle();

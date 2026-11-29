@@ -1,7 +1,10 @@
 /**
  * Manipulación de la interfaz. Recibe datos ya procesados y los dibuja.
- * Nota: se usa innerHTML porque los datos son locales y controlados.
+ * Nota: se usa innerHTML porque los datos son locales y controlados;
+ * con datos externos habría que escaparlos.
  */
+import { crearAvatar } from './avatars.js';
+
 const $ = (id) => document.getElementById(id);
 
 // Para agregar un estado nuevo, defina aquí sus colores
@@ -134,11 +137,9 @@ function dato(titulo, valor) {
 
 /** Llena el panel. puedeAtender controla el botón de acción. */
 export function mostrarDetalle(cita, puedeAtender) {
-  const iniciales = cita.paciente.split(' ').slice(0, 2).map((parte) => parte[0]).join('');
-
   $('detalle-contenido').innerHTML = `
     <div class="flex items-center gap-4 bg-primario px-5 pb-12 pt-2 text-white">
-      <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-acento text-lg font-bold text-tinta" aria-hidden="true">${iniciales}</span>
+      ${crearAvatar(cita)}
       <div>
         <h3 class="text-xl font-semibold">${cita.paciente}</h3>
         <p class="text-sm text-white/80">${cita.edad} años · Cita #${cita.id}</p>

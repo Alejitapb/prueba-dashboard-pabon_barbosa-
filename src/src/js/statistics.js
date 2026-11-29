@@ -1,4 +1,5 @@
 /** Cálculos sobre todas las citas (los filtros de la tabla no los afectan). */
+import { puedeAtenderse } from './appointments.js';
 
 /** Valores de las cuatro tarjetas KPI. */
 export function calcularIndicadores(citas) {
@@ -7,20 +8,20 @@ export function calcularIndicadores(citas) {
   return {
     total: citas.length,
     atendidas: contar('Atendida'),
-    pendientes: contar('Programada') + contar('En atención'),
+    pendientes: citas.filter(puedeAtenderse).length,
     canceladas: contar('Cancelada'),
   };
 }
 
 /**
- * Citas no canceladas por especialidad,
+ * Citas pendientes (Programada y En atención) por especialidad,
  * de mayor a menor y alfabéticamente en caso de empate.
  */
-export function contarPorEspecialidad(citas) {
+export function contarPendientesPorEspecialidad(citas) {
   const conteo = new Map();
 
   citas
-    .filter((c) => c.estado !== 'Cancelada')
+    .filter(puedeAtenderse)
     .forEach((c) => conteo.set(c.especialidad, (conteo.get(c.especialidad) ?? 0) + 1));
 
   return [...conteo]
