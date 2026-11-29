@@ -1,0 +1,135 @@
+
+[
+  {
+    "id": 1,
+    "hora": "07:30",
+    "paciente": "Laura Gómez",
+    "edad": 34,
+    "medico": "Dr. Andrés Rojas",
+    "especialidad": "Medicina general",
+    "consultorio": "C-101",
+    "estado": "Atendida",
+    "motivo": "Control anual"
+  },
+  {
+    "id": 2,
+    "hora": "08:00",
+    "paciente": "José Martínez",
+    "edad": 58,
+    "medico": "Dra. Paula Herrera",
+    "especialidad": "Cardiología",
+    "consultorio": "C-204",
+    "estado": "Atendida",
+    "motivo": "Dolor torácico leve"
+  },
+  {
+    "id": 3,
+    "hora": "08:30",
+    "paciente": "Sofía Ramírez",
+    "edad": 6,
+    "medico": "Dra. Camila Ortiz",
+    "especialidad": "Pediatría",
+    "consultorio": "C-102",
+    "estado": "En atención",
+    "motivo": "Fiebre"
+  },
+  {
+    "id": 4,
+    "hora": "09:00",
+    "paciente": "Carlos Peña",
+    "edad": 41,
+    "medico": "Dr. Andrés Rojas",
+    "especialidad": "Medicina general",
+    "consultorio": "C-101",
+    "estado": "En atención",
+    "motivo": "Dolor lumbar"
+  },
+  {
+    "id": 5,
+    "hora": "09:00",
+    "paciente": "Valentina Ruiz",
+    "edad": 29,
+    "medico": "Dra. Natalia Suárez",
+    "especialidad": "Ginecología",
+    "consultorio": "C-305",
+    "estado": "Programada",
+    "motivo": "Control prenatal"
+  },
+  {
+    "id": 6,
+    "hora": "09:30",
+    "paciente": "Martín Castaño",
+    "edad": 3,
+    "medico": "Dra. Camila Ortiz",
+    "especialidad": "Pediatría",
+    "consultorio": "C-102",
+    "estado": "Cancelada",
+    "motivo": "Vacunación"
+  },
+  {
+    "id": 7,
+    "hora": "10:00",
+    "paciente": "Ángela Moreno",
+    "edad": 47,
+    "medico": "Dr. Felipe Cárdenas",
+    "especialidad": "Dermatología",
+    "consultorio": "C-210",
+    "estado": "Programada",
+    "motivo": "Revisión de lunar"
+  },
+  {
+    "id": 8,
+    "hora": "10:30",
+    "paciente": "Héctor Salazar",
+    "edad": 66,
+    "medico": "Dra. Paula Herrera",
+    "especialidad": "Cardiología",
+    "consultorio": "C-204",
+    "estado": "Programada",
+    "motivo": "Control de presión"
+  },
+  {
+    "id": 9,
+    "hora": "11:00",
+    "paciente": "Daniela Vargas",
+    "edad": 22,
+    "medico": "Dr. Felipe Cárdenas",
+    "especialidad": "Dermatología",
+    "consultorio": "C-210",
+    "estado": "Cancelada",
+    "motivo": "Acné"
+  },
+  {
+    "id": 10,
+    "hora": "11:30",
+    "paciente": "Jorge Ospina",
+    "edad": 52,
+    "medico": "Dr. Andrés Rojas",
+    "especialidad": "Medicina general",
+    "consultorio": "C-101",
+    "estado": "Programada",
+    "motivo": "Resultados de laboratorio"
+  },
+  {
+    "id": 11,
+    "hora": "14:00",
+    "paciente": "Mariana López",
+    "edad": 35,
+    "medico": "Dra. Natalia Suárez",
+    "especialidad": "Ginecología",
+    "consultorio": "C-305",
+    "estado": "Programada",
+    "motivo": "Citología"
+  },
+  {
+    "id": 12,
+    "hora": "14:30",
+    "paciente": "Tomás Herrera",
+    "edad": 9,
+    "medico": "Dra. Camila Ortiz",
+    "especialidad": "Pediatría",
+    "consultorio": "C-102",
+    "estado": "Programada",
+    "motivo": "Control de crecimiento"
+  }
+]
