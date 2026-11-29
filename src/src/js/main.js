@@ -6,6 +6,7 @@ import { cargarCitas } from './data.js';
 import { ordenarCitas, buscarCita, puedeAtenderse, marcarComoAtendida } from './appointments.js';
 import { calcularIndicadores, contarPendientesPorEspecialidad } from './statistics.js';
 import { dibujarGraficoEspecialidades } from './charts.js';
+import { dibujarMedicos, iniciarMedicos } from './doctors.js';
 import { FILTROS_INICIALES, filtrarCitas, obtenerEspecialidades } from './filters.js';
 import {
   mostrarFecha, mostrarIndicadores, mostrarEspecialidades, mostrarCitas, marcarEstadoActivo,
@@ -19,10 +20,11 @@ let citas = [];
 let filtros = { ...FILTROS_INICIALES };
 let citaSeleccionada = null;
 
-/** Indicadores y gráfico: todo lo que depende de los estados de las citas. */
+/** Indicadores, gráfico y médicos: todo lo que depende de los estados. */
 function actualizarResumen() {
   mostrarIndicadores(calcularIndicadores(citas));
   dibujarGraficoEspecialidades(contarPendientesPorEspecialidad(citas));
+  dibujarMedicos(citas);
 }
 
 /** Vuelve a pintar el listado según los filtros actuales. */
@@ -144,6 +146,7 @@ async function iniciar() {
 
   try {
     citas = await cargarCitas();
+    iniciarMedicos();
     actualizarResumen();
     mostrarEspecialidades(obtenerEspecialidades(citas));
     registrarEventosFiltros();

@@ -5,11 +5,27 @@ body {
   font-family: 'Inter', sans-serif;
 }
 
+/* Carrusel de médicos: oculta la barra de desplazamiento */
+#carrusel-medicos {
+  scrollbar-width: none;
+}
+
 /* Todas las animaciones se omiten si el usuario pide menos movimiento */
 @media (prefers-reduced-motion: no-preference) {
   /* Panel de detalle: entra desde la derecha */
   #panel-detalle[open] {
     animation: entrar-panel 0.25s ease-out;
+  }
+
+  /* Perfil del médico: aparece creciendo */
+  #perfil-medico[open] {
+    animation: aparecer-perfil 0.3s ease-out;
+  }
+
+  /* Avatar: salta suavemente al pasar el cursor o enfocar el nombre */
+  .tarjeta-medico:hover .avatar-medico,
+  .tarjeta-medico:focus-within .avatar-medico {
+    animation: saludar 0.7s ease-in-out;
   }
 
   /* Gráfico: estado previo, antes de que charts.js agregue la clase "animar" */
@@ -48,6 +64,17 @@ body {
 @keyframes entrar-panel {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
+}
+
+@keyframes aparecer-perfil {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes saludar {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-8px) rotate(-5deg); }
+  70% { transform: translateY(-3px) rotate(4deg); }
 }
 
 @keyframes aparecer-fila {
