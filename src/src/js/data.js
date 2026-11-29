@@ -1,0 +1,5 @@
+export async function cargarCitas() {
+  const respuesta = await fetch('./data/citas.json');
+  if (!respuesta.ok) throw new Error(`Error ${respuesta.status} al cargar las citas`);
+  return respuesta.json();
+}
